@@ -1,7 +1,7 @@
 """Fixtures mirror Penguin's core/test/fixtures/trace-bytes.jsonl and AMSP types.
 
 No Penguin runtime, credentials, network, or third-party packages are needed.
-Run: python3 -m unittest discover -s tools/posttrainbench/tests -p test_export_trace.py
+Run: python3 -m unittest discover -s tests -p test_export_trace.py
 """
 
 from __future__ import annotations

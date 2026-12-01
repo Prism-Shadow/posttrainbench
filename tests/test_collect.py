@@ -1,7 +1,7 @@
 """Run the real collection shell/exporter/redactor with a sandboxed upstream stub.
 
 All paths are temporary; these tests never access host /logs, containers or APIs.
-Run: python3 -m unittest discover -s tools/posttrainbench/tests -p test_collect.py
+Run: python3 -m unittest discover -s tests -p test_collect.py
 """
 
 from __future__ import annotations

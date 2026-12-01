@@ -102,7 +102,7 @@ from the network:
 Run the local tests from the repository root:
 
 ```bash
-python3 -I -m unittest discover -s tools/posttrainbench/tests -v
+python3 -I -m unittest discover -s tests -v
 ```
 
 The generation and upstream-contract tests use the sibling pinned `PostTrainBench`

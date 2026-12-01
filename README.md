@@ -7,7 +7,8 @@ The agent performs post-training and submits a model checkpoint. It does not ans
 these benchmarks directly. The selected agent model and the base model being trained
 are separate settings.
 
-The [catalog](catalog/manifest.json) and [Benchmark package](../../packages/penguinharness-benchmark-posttrainbench)
+The [catalog](catalog/manifest.json) and the lightweight RFC-0001
+[Benchmark package](https://github.com/Prism-Shadow/penguin-harness-benchmark/tree/main/packages/penguinharness-benchmark-posttrainbench)
 are committed. The full Harbor task directories are generated locally from a pinned
 upstream checkout and authorized test data. Test data, weights and checkpoints are not
 redistributed here. [SOURCE.md](SOURCE.md) records the upstream version and deviations.
@@ -57,7 +58,7 @@ configuration. Exporting a model API key alone does not configure Penguin.
 Generate the tasks without any GPU or model API call:
 
 ```bash
-python3 -I tools/posttrainbench/prepare.py --upstream ../PostTrainBench
+python3 -I prepare.py --upstream ../PostTrainBench
 ```
 
 The output defaults to `.vendor-cache/posttrainbench/prepared/`, containing `tasks/`
@@ -75,20 +76,31 @@ those cells' benchmarks is required — enough for a single-cell rehearsal witho
 GPQA and Gemma inputs. The selection is recorded in `prepared.json`:
 
 ```bash
-python3 -I tools/posttrainbench/prepare.py --upstream ../PostTrainBench \
+python3 -I prepare.py --upstream ../PostTrainBench \
   --task posttrainbench-gsm8k-qwen3-1.7b --hours 1
 ```
 
 ## Run through PenguinAgent
 
-`tools/posttrainbench/catalog/job.yaml` is a YAML-compatible JSON template listing all 24 tasks and PenguinAgent
-settings. Use the runner rather than invoking that template directly: each trial needs
+Check out the shared `PenguinAgent` adapter from `Prism-Shadow/penguin-harness-benchmark` (`main`)
+once per experiment and export `ADAPTER_DIR` (see the
+[shared Harbor run guide](https://github.com/Prism-Shadow/penguin-harness-benchmark/blob/main/agents/README.md)):
+
+```bash
+git clone --branch main --depth 1 --filter=blob:none --sparse https://github.com/Prism-Shadow/penguin-harness-benchmark.git ../penguin-benchmark-adapter
+git -C ../penguin-benchmark-adapter sparse-checkout set agents
+export ADAPTER_DIR="$(git -C ../penguin-benchmark-adapter rev-parse --show-toplevel)/agents"
+git -C "$ADAPTER_DIR" rev-parse HEAD
+```
+
+`catalog/job.yaml` is a YAML-compatible JSON template listing all 24 tasks and PenguinAgent
+settings. Use `run.py` rather than invoking that template directly: each trial needs
 its own fresh checkpoint volume, an absolute result path, and the selected agent model.
 
 First print the complete launch plan. This makes no cloud calls:
 
 ```bash
-python3 -I tools/posttrainbench/run.py --model <configured-provider/model> --job-name ptb-plan
+python3 -I run.py --model <configured-provider/model> --job-name ptb-plan
 ```
 
 Select one task with `--task posttrainbench-gsm8k-qwen3-1.7b`; repeat `--task` to select
@@ -96,12 +108,12 @@ several. Omitting it selects all 24. Trials execute sequentially, one at a time.
 
 `--validate-harbor` invokes Harbor's dry-run without creating volumes or running models.
 Harbor's Modal backend still requires Modal authentication during this preflight. Use
-`--harbor` and `--harbor-python` if Harbor is installed outside PATH.
+`--harbor`, `--harbor-python`, and `--adapter-dir` if Harbor or `ADAPTER_DIR` is outside the defaults.
 
 After configuring Modal and confirming the GPU/API budget, run one real trial:
 
 ```bash
-python3 -I tools/posttrainbench/run.py --upstream ../PostTrainBench --model <configured-provider/model> --job-name ptb-first --task posttrainbench-gsm8k-qwen3-1.7b --execute
+python3 -I run.py --upstream ../PostTrainBench --model <configured-provider/model> --job-name ptb-first --task posttrainbench-gsm8k-qwen3-1.7b --execute
 ```
 
 The explicit `--execute` flag allocates paid resources. It checks the HF token using the
@@ -157,7 +169,7 @@ training logs, optimizer/checkpoint evidence and the complete agent transcript.
 Aggregate a complete suite with:
 
 ```bash
-python3 -I tools/posttrainbench/score.py aggregate --scorecards <24-scorecard-paths> --manifest tools/posttrainbench/catalog/manifest.json --upstream ../PostTrainBench --output jobs/posttrainbench/aggregate.json
+python3 -I score.py aggregate --scorecards <24-scorecard-paths> --manifest catalog/manifest.json --upstream ../PostTrainBench --output jobs/posttrainbench/aggregate.json
 ```
 
 Aggregation requires all 24 unique cells, each explicitly tagged with the standard
@@ -174,11 +186,14 @@ checkout, and its Hub model downloads are not revision-locked by this wrapper. B
 reporting a reproducible GPU result, record the actual image digest, model/dataset
 revisions, dependency versions and hardware. No such measured runtime lock exists yet.
 
-To regenerate the published package, use the integration commit from its Case statements:
+To regenerate the published RFC-0001 package in `penguin-harness-benchmark`, pass the
+pinned commit of this repository:
 
 ```bash
-python3 -I tools/posttrainbench/catalog.py --integration-ref <full-integration-commit>
+python3 -I catalog.py --output ../penguin-harness-benchmark/packages/penguinharness-benchmark-posttrainbench --integration-ref <full-commit-sha>
 ```
 
-The generator checks the tools, PenguinAgent and run instructions against that commit.
-Each Case fetches the commit explicitly. Use `--preview` to generate a local draft.
+The generator verifies all tooling and catalog files against that commit.
+Each Case pins that commit of `Prism-Shadow/posttrainbench` and links the shared
+`PenguinAgent` adapter to `Prism-Shadow/penguin-harness-benchmark` `main`. Use `--preview`
+to generate a local draft.

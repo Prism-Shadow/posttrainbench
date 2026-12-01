@@ -18,7 +18,7 @@ SPEC = importlib.util.spec_from_file_location("ptb_score_under_test", SCORE_PATH
 score = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(score)
 UPSTREAM = Path(os.environ.get("PTB_UPSTREAM", str(SCORE_PATH.parents[3] / "PostTrainBench")))
-CATALOG = json.loads((SCORE_PATH.parents[2] / "tools/posttrainbench/catalog/manifest.json").read_text())
+CATALOG = json.loads((SCORE_PATH.parent / "catalog/manifest.json").read_text())
 PROTOCOL_METADATA = {
     "num_hours": 10,
     "protocol": "standard",

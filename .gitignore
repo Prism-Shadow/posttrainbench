@@ -1,2 +1,6 @@
+.vendor-cache/
+jobs/
 __pycache__/
 *.pyc
+*.pyo
+.pytest_cache/

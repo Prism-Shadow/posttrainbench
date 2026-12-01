@@ -6,12 +6,12 @@ import json
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parent
 BENCHMARK_ID = "penguinharness-benchmark-posttrainbench"
-# RFC-0001 keeps the repository a package index: the catalog (24 cells + the launch template)
-# lives with the tooling that consumes it, and the package holds the task descriptions.
-CATALOG = ROOT / "tools" / "posttrainbench" / "catalog"
-PACKAGE = ROOT / "packages" / BENCHMARK_ID
+# Standalone PostTrainBench tooling repository (Prism-Shadow/posttrainbench):
+# the catalog (24 cells + launch template) lives beside prepare.py / run.py / score.py,
+# while the lightweight RFC-0001 package lives in Prism-Shadow/penguin-harness-benchmark.
+CATALOG = ROOT / "catalog"
 UPSTREAM_COMMIT = "76837fc3bfc2c87870638861ce0a55db5c7a49d3"
 HARBOR_VERSION = "0.23.0"
 

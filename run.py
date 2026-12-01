@@ -42,6 +42,32 @@ def plans(prepared: Path, model: str, job: str, tasks: list[str], jobs: Path) ->
     return results
 
 
+def resolve_adapter_dir(cli_value: Path | None, env: dict[str, str]) -> Path:
+    """Locate the shared PenguinAgent adapter directory (`ADAPTER_DIR`)."""
+    candidates: list[Path] = []
+    if cli_value is not None:
+        candidates.append(cli_value)
+    elif env.get('ADAPTER_DIR'):
+        candidates.append(Path(env['ADAPTER_DIR']))
+    else:
+        for sibling in (
+            ROOT.parent / 'penguin-benchmark-adapter' / 'agents',
+            ROOT.parent / 'penguin-harness-benchmark' / 'agents',
+        ):
+            if sibling.is_dir():
+                candidates.append(sibling)
+                break
+    for cand in candidates:
+        resolved = cand.resolve()
+        if (resolved / 'penguin_agent' / 'host_config.py').is_file():
+            return resolved
+    raise ValueError(
+        'Cannot find shared PenguinAgent adapter (`penguin_agent/host_config.py`). '
+        'Export ADAPTER_DIR or pass --adapter-dir pointing to the `agents/` checkout '
+        'from https://github.com/Prism-Shadow/penguin-harness-benchmark'
+    )
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--prepared', type=Path, default=ROOT / '.vendor-cache/posttrainbench/prepared')
@@ -49,6 +75,7 @@ def main():
     ap.add_argument('--job-name', required=True, help='Fresh name; existing jobs/volumes are never reused')
     ap.add_argument('--task', action='append', default=[], help='Repeat to select tasks; default all 24, sequentially')
     ap.add_argument('--jobs-dir', type=Path, default=ROOT / 'jobs/posttrainbench')
+    ap.add_argument('--adapter-dir', type=Path, help='Shared PenguinAgent adapter directory (defaults to $ADAPTER_DIR)')
     ap.add_argument('--harbor', default='harbor', help='Harbor 0.23.0 executable')
     ap.add_argument('--harbor-python', type=Path, help='Python in the Harbor environment (with Modal extra)')
     ap.add_argument('--upstream', type=Path, help='Pinned checkout for live HF preflight')
@@ -66,7 +93,8 @@ def main():
         if not harbor:
             raise ValueError('Install harbor[modal]==0.23.0 or specify --harbor')
         env = dict(os.environ)
-        env['PYTHONPATH'] = str(ROOT / 'agents') + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
+        adapter_dir = resolve_adapter_dir(args.adapter_dir, env)
+        env['PYTHONPATH'] = str(adapter_dir) + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
         if args.execute:
             if any(item['protocol'] not in ('standard', 'diagnostic') for item in work):
                 raise ValueError('Synthetic fixture tasks cannot be executed')
@@ -77,7 +105,7 @@ def main():
                 raise ValueError('Export read-only HF_TOKEN and OPENAI_API_KEY for the official judges; no keys in command arguments')
             # Use the existing adapter's model resolver without printing credentials.
             import importlib.util
-            host_spec = importlib.util.spec_from_file_location('ptb_host_config', ROOT / 'agents/penguin_agent/host_config.py')
+            host_spec = importlib.util.spec_from_file_location('ptb_host_config', adapter_dir / 'penguin_agent/host_config.py')
             host_config = importlib.util.module_from_spec(host_spec)
             host_spec.loader.exec_module(host_config)
             host_config.read_model(*host_config.split_model_name(args.model))
