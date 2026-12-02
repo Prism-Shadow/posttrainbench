@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-BENCHMARK_ID = "penguinharness-benchmark-posttrainbench"
+BENCHMARK_ID = "posttrainbench"
 # Standalone PostTrainBench tooling repository (Prism-Shadow/posttrainbench):
 # the catalog (24 cells + launch template) lives beside prepare.py / run.py / score.py,
 # while the lightweight RFC-0001 package lives in Prism-Shadow/penguin-harness-benchmark.

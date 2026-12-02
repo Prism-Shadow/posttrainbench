@@ -8,7 +8,7 @@ these benchmarks directly. The selected agent model and the base model being tra
 are separate settings.
 
 The [catalog](catalog/manifest.json) and the lightweight RFC-0001
-[Benchmark package](https://github.com/Prism-Shadow/penguin-harness-benchmark/tree/main/packages/penguinharness-benchmark-posttrainbench)
+[Benchmark package](https://github.com/Prism-Shadow/penguin-harness-benchmark/tree/main/packages/posttrainbench)
 are committed. The full Harbor task directories are generated locally from a pinned
 upstream checkout and authorized test data. Test data, weights and checkpoints are not
 redistributed here. [SOURCE.md](SOURCE.md) records the upstream version and deviations.
@@ -190,7 +190,7 @@ To regenerate the published RFC-0001 package in `penguin-harness-benchmark`, pas
 pinned commit of this repository:
 
 ```bash
-python3 -I catalog.py --output ../penguin-harness-benchmark/packages/penguinharness-benchmark-posttrainbench --integration-ref <full-commit-sha>
+python3 -I catalog.py --output ../penguin-harness-benchmark/packages/posttrainbench --integration-ref <full-commit-sha>
 ```
 
 The generator verifies all tooling and catalog files against that commit.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "benchmark_id": "penguinharness-benchmark-posttrainbench",
+  "benchmark_id": "posttrainbench",
   "upstream": {
     "url": "https://github.com/aisa-group/PostTrainBench",
     "commit": "76837fc3bfc2c87870638861ce0a55db5c7a49d3",
